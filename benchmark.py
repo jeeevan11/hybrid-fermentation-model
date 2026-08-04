@@ -18,6 +18,14 @@ estimation, same integrator, same guardrails, same model capacity:
                       (substrate, biomass). No growth law at all.
     3. HYBRID         Monod + a neural net that predicts only the residual.
 
+IMPORTANT -- READ control_experiments.py BEFORE QUOTING ANY RESULT HERE.
+This script reports a SINGLE seed. The hybrid-vs-pure-ML comparison does not
+survive reseeding: across 9 seeds the hybrid beats the pure-ML control on only
+12 of 36 conditions, and seed 4 (the default here) is the single most
+favourable draw of the nine. The hybrid-vs-MECHANISTIC result does replicate.
+control_experiments.py runs the multi-seed test and the matched-guardrail
+control, and is the file whose numbers should be trusted.
+
 and evaluates all three on held-out batches -- including starting conditions
 OUTSIDE the training range, which is the situation that actually matters for
 scale-up.
@@ -92,13 +100,17 @@ def simulate_pure_ml(S0, nets, bounds, t_out):
     """
     Integrate using ONLY the neural net's growth prediction.
 
-    To keep the comparison honest, this baseline still gets:
-      - the same mass balance (substrate consumed in proportion to growth),
-      - the same input clamping to the training envelope,
-      - the same basic physical guardrails (nothing negative, no growth at S=0).
+    This baseline gets the same mass balance, the same input clamping to the
+    training envelope, and the same basic limits (nothing negative, no growth
+    at S=0).
 
-    So the ONLY thing it lacks versus the hybrid is the mechanistic growth law.
-    Any difference in the results is attributable to that and nothing else.
+    IT DOES NOT GET AN ANALOGUE OF ML_TRUST_FLOOR. The hybrid floors its rate at
+    0.20 x (Monod rate); an unstructured model has no mechanistic reference rate
+    to floor against. That asymmetry matters and was originally mis-described
+    here as "identical guardrails": measured in control_experiments.py, the
+    floor is what prevents stalling, not the growth law. Give this control an
+    analogous floor (rate >= mu_min * X) and it stops stalling entirely, at no
+    accuracy cost.
     """
     fine_t = np.arange(0.0, t_out[-1] + 1e-9, H.RK4_DT)
     (S_lo, S_hi), (X_lo, X_hi) = bounds
