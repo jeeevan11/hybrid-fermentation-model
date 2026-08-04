@@ -110,9 +110,11 @@ RK4_DT     = 0.05                    # step size for the hybrid integrator
 # bringing growth to a dead halt while food is still in the tank (see STEP 6).
 ML_TRUST_FLOOR = 0.20
 
-# Seed 4 is used as the default. It is deliberately NOT the best-looking draw:
-# across the 9 seeds checked with --check-seeds it is the median performer.
-# Run --check-seeds to see the full spread for yourself.
+# Seed 4 is the default. It is deliberately NOT the best-looking draw: across the
+# 9 seeds checked with --check-seeds it is the MEDIAN performer against the
+# mechanistic baseline. It is not median against the pure-ML control in
+# benchmark.py -- it ranks 7th of 9 there, and pure ML beats the hybrid on 5 of 9
+# seeds at this condition. Run --check-seeds and benchmark.py to see both.
 SEED = 4
 
 # All figures are written here.
@@ -251,9 +253,10 @@ def build_residual_dataset(batches, mu_max, Ks):
     residual = (how fast cells ACTUALLY grew) - (how fast Monod SAID they'd grow)
 
     Getting "how fast cells actually grew" from noisy data needs care.
-    Differentiating noisy measurements amplifies the noise enormously -- a plain
-    finite difference here is ~7x noisier than the signal we're chasing, which
-    would leave the ML model learning nothing but static.
+    Differentiating noisy measurements amplifies noise badly: a plain finite
+    difference carries sigma ~= 0.15 g/L/h against a residual signal of
+    sigma ~= 0.16 g/L/h -- a signal-to-noise ratio near 1, which leaves the ML
+    model learning mostly static.
 
     So we use a Savitzky-Golay filter: it slides a small polynomial along the
     data and reports that polynomial's slope. We get a smoothed curve and a
@@ -355,10 +358,13 @@ def simulate_hybrid(S0, mu_max, Ks, models, bounds, t_out):
     That is not biology, it is an artefact of bolting an unconstrained correction
     onto a rate equation.
 
-    Bounding how much the ML is allowed to subtract makes that impossible: the
-    predicted rate stays strictly positive while substrate remains, so the batch
-    always finishes. This is the hybrid philosophy in one line -- the ML gets to
-    adjust the answer, but physics decides what answers are admissible at all.
+    Bounding how much the ML is allowed to subtract removes that fixed point: the
+    rate can never be driven negative or pinned at exactly zero while substrate
+    remains. Note the limit of this guarantee -- because the floor is multiplicative
+    on a rate that itself vanishes as S -> 0, it does not guarantee completion in
+    finite time. At S0 = 2 g/L the floor binds at every step and the batch still
+    leaves substrate unconsumed. This is the hybrid philosophy in one line: the ML
+    gets to adjust the answer, but physics decides what answers are admissible.
 
     We use a hand-written RK4 loop (rather than odeint) so that the ML call and
     the guardrails at each step are explicit and easy to read.
