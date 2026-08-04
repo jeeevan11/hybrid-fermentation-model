@@ -1,48 +1,57 @@
-# Hybrid fermentation model
+# Hybrid Fermentation Model
 
-Textbook growth equation + a neural net trained only on its error.
-**[Live interactive demo →](https://jeeevan11.github.io/hybrid-fermentation-model/)**
+Textbook growth equation + neural net trained only on its error.
+
+**[→ Live Interactive Demo](https://jeeevan11.github.io/hybrid-fermentation-model/)**
+
+- ✅ Hybrid beats textbook-alone: **8.7× lower error**, 9/9 seeds
+- ❌ Hybrid beats plain ML: **retracted** — didn't survive reseeding
+- 🔑 Real finding: **one guardrail** does the work, not the physics
 
 ---
 
-### 1 · The textbook equation is structurally wrong
+## 1 · The equation can't bend
 
 ![The problem](figures/plot1_the_problem.png)
 
-Monod can only rise and flatten. Real substrate-inhibited growth humps over and comes back down.
-No amount of refitting closes that gap.
+- Textbook (Monod): rises, flattens — never turns down
+- Real biology (Haldane): humps — too much substrate is toxic
+- No refit closes this gap
 
----
-
-### 2 · Fixing it: physics + a residual network
+## 2 · Physics + ML residual fixes it
 
 ![The payoff](figures/plot2_the_payoff.png)
 
-**8.7× lower error, 9 of 9 random seeds**, on a batch never seen in training.
+- **8.7× lower error** vs textbook alone, on an unseen batch
+- Holds on **9 / 9** random seeds
 
----
+## 3 · First pass: looked like a clean win vs plain ML too
 
-### 3 · I claimed more than that — then checked, and retracted it
+![Single-seed benchmark](figures/plot3_benchmark.png)
+
+- Hybrid vs. a matched plain-ML control, **one seed**
+- Looked like physics wins everywhere, especially outside the training range
+
+## 4 · Reseeded it — the win vanished
 
 ![The retraction](figures/plot4_retraction.png)
 
-My first pass claimed the hybrid also beats a plain neural network, especially outside the
-training range. Re-run across 9 seeds instead of 1: **it wins 12 of 36 cells.** The plotted seed
-was the single most favorable draw of nine.
+- Same test, **9 seeds × 4 conditions**
+- Hybrid wins **12 / 36** cells — plain ML wins the majority
+- The plotted seed (4) was the *only* one where hybrid swept all four
 
----
-
-### 4 · What's actually true: one guardrail, not the physics
+## 5 · What's actually true
 
 ![The guardrail](figures/plot5_guardrail.png)
 
-The "hybrid is more physically valid" result was really one rate-floor guardrail I'd given the
-hybrid and withheld from the control. Give the plain network the same floor — same result.
-**The constraint does the work, not the architecture.**
+- "Physics = more valid predictions" → **false**
+- It was one rate-floor guardrail, given to hybrid, withheld from the control
+- Same guardrail on plain ML → same result, **zero accuracy cost**
+- **The constraint does the work. Not the architecture.**
 
 ---
 
-### Run it
+## Run it
 
 ```bash
 pip install -r requirements.txt
@@ -51,12 +60,12 @@ python benchmark.py                    # single-seed 3-way comparison
 python control_experiments.py          # multi-seed verification — trust this one
 ```
 
-### Scope
+## Scope
 
-Synthetic data. Varying starting substrate is a change of operating point, not real scale-up.
-Below the training range (S₀ = 2 g/L) the hybrid is the *worst* of the three — the guardrail
-binds at 100% of steps there. 9 seeds is a small sample; the conclusions above are stated at that
-resolution and no finer.
+- Synthetic data only
+- Substrate change ≠ real scale-up
+- Below training range (S₀ = 2 g/L): hybrid is the **worst** of the three
+- 9 seeds — small sample, conclusions stated at that resolution only
 
 ---
 
