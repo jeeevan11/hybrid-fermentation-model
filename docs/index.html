@@ -197,14 +197,15 @@
 <header>
   <p class="eyebrow">Hybrid process modelling &middot; working prototype</p>
   <h1>Teaching a neural net to predict<br>only what the equations get wrong</h1>
-  <p class="lede">
-    A miniature, fully reproducible version of hybrid bioprocess modelling: fit a textbook
-    growth law, measure exactly where it is wrong, and train a small network on that error
-    alone &mdash; leaving the physics in charge of what is possible.
-  </p>
-  <p class="lede" style="font-size:15px;color:var(--ink-3);">
-    Built by Jatin Chhanwal as a self-directed study of the approach behind Lemnisca.
-    Synthetic data throughout. Every number on this page is produced by the code in the repo.
+  <ul style="font-size:17px; color:var(--ink-2); margin:0 0 8px;">
+    <li>Fit a textbook growth law</li>
+    <li>Measure exactly where it's wrong</li>
+    <li>Train a network on the error, and only the error</li>
+    <li>Physics stays in charge of what's possible</li>
+  </ul>
+  <p class="lede" style="font-size:14px;color:var(--ink-3); margin-top:14px;">
+    Jatin Chhanwal &middot; self-directed study of the approach behind Lemnisca &middot;
+    synthetic data throughout &middot; every number here comes from the linked repo
   </p>
 
   <div class="metrics" id="hero-metrics"></div>
@@ -215,20 +216,11 @@
   <p class="snum">01 &mdash; THE PROBLEM</p>
   <div class="col">
     <h2>A structurally wrong equation cannot be fixed by refitting it</h2>
-    <p>
-      The simulated organism follows <strong>Haldane</strong> kinetics: growth is throttled
-      when substrate is scarce, and throttled again when substrate is abundant enough to
-      inhibit. Growth rate against concentration is therefore a hump &mdash; there is an optimum.
-    </p>
-    <p>
-      The model doing the predicting is <strong>Monod</strong>, the standard textbook law.
-      Monod is monotonic in substrate: it can rise and saturate, but it can never turn
-      downward. No values of <code>mu_max</code> and <code>Ks</code> make it hump.
-    </p>
-    <p>
-      Below is the best least-squares Monod fit to all five training batches, against the
-      truth it is trying to reproduce. The shaded area is irreducible structural error.
-    </p>
+    <ul>
+      <li>Real biology (<strong>Haldane</strong>): growth humps &mdash; too little substrate starves it, too much inhibits it.</li>
+      <li>Textbook model (<strong>Monod</strong>): can only rise and flatten. Never bends down.</li>
+      <li>No values of <code>mu_max</code> / <code>Ks</code> fix this &mdash; wrong shape, not a bad fit.</li>
+    </ul>
   </div>
 
   <div class="panel">
@@ -247,10 +239,8 @@
   <div class="col">
     <div class="note plain">
       <span class="lbl">Worth noting</span>
-      The fitted parameters are nowhere near the true ones &mdash; and should not be. Monod is the
-      wrong functional form, so least squares returns the best <em>compromise</em>, not the
-      biology. Those are effective lumped constants, which is exactly what happens when a
-      real process model is regressed against real data.
+      Fitted parameters &ne; true parameters &mdash; wrong shape in, best-compromise numbers out,
+      not biology.
     </div>
   </div>
 </section>
@@ -260,11 +250,10 @@
   <p class="snum">02 &mdash; THE METHOD</p>
   <div class="col">
     <h2>Learn the residual, not the process</h2>
-    <p>
-      At every sampled instant we have what the cells actually did and what Monod said they
-      would do. The difference is a measurable, systematic quantity, and it is the only thing
-      the network is ever asked to predict.
-    </p>
+    <ul>
+      <li>Compare what cells actually did vs. what Monod predicted &mdash; the gap is measurable, systematic.</li>
+      <li>The network's <strong>only</strong> job: predict that gap.</li>
+    </ul>
   </div>
 
   <div class="eq">
@@ -275,22 +264,17 @@ dS/dt  =  &minus;(1/Y) &middot; dX/dt          &larr; mass balance, never learne
   </div>
 
   <div class="col">
-    <p>
-      The network is a 2&rarr;32&rarr;32&rarr;1 MLP taking only substrate and biomass, averaged
-      over three random restarts. It is small on purpose: the mechanistic term already carries
-      the shape of the process, so the correction is a smooth low-dimensional bias, and a
-      larger model would fit measurement noise instead.
-    </p>
+    <ul>
+      <li>Network: 2&rarr;32&rarr;32&rarr;1 MLP, inputs = substrate + biomass, ensemble of 3.</li>
+      <li>Small on purpose &mdash; physics carries the shape, network only learns a smooth bias.</li>
+    </ul>
 
     <h3>Physics stays in charge</h3>
-    <p>
-      The correction feeds the substrate balance too, so no biomass is created without the
-      matching substrate being consumed &mdash; mass closes exactly regardless of what the network
-      outputs. Three further constraints are enforced at every integration step: nothing goes
-      negative, growth stops when substrate is exhausted, and the correction may reduce the
-      mechanistic rate by at most 80&percnt;. That last bound is not cosmetic; §06 shows the
-      failure it prevents (§06).
-    </p>
+    <ul>
+      <li>Mass balance always closes &mdash; no biomass without matching substrate consumed.</li>
+      <li>Nothing goes negative. Growth stops when substrate hits zero.</li>
+      <li>Correction capped at 80&percnt; of the mechanistic rate &mdash; not cosmetic, see §06.</li>
+    </ul>
   </div>
 </section>
 
@@ -299,12 +283,10 @@ dS/dt  =  &minus;(1/Y) &middot; dX/dt          &larr; mass balance, never learne
   <p class="snum">03 &mdash; THE RESULT</p>
   <div class="col">
     <h2>Held-out batches, three models, real trajectories</h2>
-    <p>
-      Every curve below was produced by the Python pipeline and is replayed here verbatim &mdash;
-      nothing is re-simulated in the browser. Drag to change the starting substrate of a batch
-      the models never saw. The shaded band marks the range spanned by the five training
-      batches; step outside it and the badge changes.
-    </p>
+    <ul>
+      <li>Real output from the Python pipeline, replayed here &mdash; nothing re-simulated in-browser.</li>
+      <li>Drag the slider: pick a starting substrate the models never trained on.</li>
+    </ul>
   </div>
 
   <div class="panel">
@@ -328,19 +310,11 @@ dS/dt  =  &minus;(1/Y) &middot; dX/dt          &larr; mass balance, never learne
   </div>
 
   <div class="col">
-    <p>
-      At <strong>S&#8320; = 23 g/L</strong> the hybrid records
-      <strong id="inline-ratio">8.7&times;</strong> lower biomass MSE than the fitted Monod model
-      &mdash; which is <strong>2.95&times;</strong> lower RMSE, 0.17 against 0.50 g/L on a batch
-      peaking at 10.85 g/L. Repeating the whole pipeline on nine noise seeds, the hybrid beat
-      mechanistic on <strong>9 of 9</strong> (worst 2.9&times;, median 8.7&times;).
-    </p>
-    <p>
-      That 9/9 is scoped to <em>one</em> starting condition. Across the 13-point sweep in §04 the
-      hybrid beats mechanistic at <strong>11 of 13</strong> &mdash; it loses at S&#8320;&nbsp;=&nbsp;2
-      and S&#8320;&nbsp;=&nbsp;32&nbsp;g/L. Substrate error is not reported separately: the mass
-      balance makes it exactly MSE&#8339;/Y&sup2;, the same number in different units.
-    </p>
+    <ul>
+      <li>At S&#8320;=23 g/L: <strong id="inline-ratio">8.7&times;</strong> lower MSE than Monod alone (2.95&times; on RMSE) &mdash; <strong>9 / 9</strong> seeds.</li>
+      <li>Across 13 conditions: hybrid wins <strong>11 / 13</strong> (loses at S&#8320;=2 and S&#8320;=32).</li>
+      <li>Substrate error not shown separately &mdash; it's exactly MSE&#8339;/Y&sup2;, same info in different units.</li>
+    </ul>
   </div>
 
   <div class="tw">
@@ -352,8 +326,7 @@ dS/dt  =  &minus;(1/Y) &middot; dX/dt          &larr; mass balance, never learne
     </table>
   </div>
   <p class="panel-n" style="margin-top:-8px;">
-    Biomass MSE on the held-out S&#8320; = 23 g/L batch. Lower is better.
-    Seed 4 is the default used elsewhere on this page; it is the median performer, not the best.
+    Biomass MSE, S&#8320;=23 g/L. Lower is better. Seed 4 (default) = median performer, not best.
   </p>
 </section>
 
@@ -362,17 +335,10 @@ dS/dt  =  &minus;(1/Y) &middot; dX/dt          &larr; mass balance, never learne
   <p class="snum">04 &mdash; THE CONTROL</p>
   <div class="col">
     <h2>Does the mechanistic backbone actually earn its keep?</h2>
-    <p>
-      The obvious challenge to any hybrid model is that the physics may be dead weight. So the
-      same experiment includes a <strong>pure-ML control</strong>: identical network, features,
-      smoothing, derivative estimator, capacity, ensemble, seeds, integrator and clamping &mdash;
-      predicting the growth rate directly instead of a correction.
-    </p>
-    <p class="panel-n">
-      One thing is <em>not</em> matched, and it turns out to matter: the hybrid additionally gets a
-      rate floor tied to the Monod rate, which an unstructured model has no reference rate to
-      define. §05 measures that asymmetry and gives the control an analogous floor.
-    </p>
+    <ul>
+      <li><strong>Pure-ML control:</strong> same network, features, smoothing, ensemble, integrator, clamping &mdash; predicts growth rate directly, no equation.</li>
+      <li>One thing not matched: hybrid gets a rate floor the control doesn't. §05 fixes that.</li>
+    </ul>
   </div>
 
   <div class="panel">
@@ -407,17 +373,11 @@ dS/dt  =  &minus;(1/Y) &middot; dX/dt          &larr; mass balance, never learne
   <div class="col">
     <div class="note warn">
       <span class="lbl">Retraction &mdash; this chart is one seed, and it does not replicate</span>
-      <p style="margin-bottom:0.8em;">
-        The chart above is seed 4. My first write-up read it as "the hybrid wins outside the
-        training range &mdash; 37.9&times; better than pure ML at S&#8320;&nbsp;=&nbsp;40". Re-running
-        the same comparison across <strong>9 seeds &times; 4 conditions</strong> shows that was a
-        single-seed artefact.
-      </p>
-      <p style="margin-bottom:0;">
-        Seed 4 is the <strong>only</strong> seed of nine where the hybrid wins all four conditions.
-        Every other seed scores 0&ndash;3 of 4. I had also labelled seed 4 "the median performer"
-        &mdash; true against the mechanistic baseline, and exactly wrong against this one.
-      </p>
+      <ul style="margin-bottom:0;">
+        <li>First claim: "hybrid wins outside training range &mdash; 37.9&times; at S&#8320;=40." One seed.</li>
+        <li>Re-ran across <strong>9 seeds &times; 4 conditions</strong>: artefact, not a result.</li>
+        <li>Seed 4 is the <strong>only</strong> seed that sweeps all four. Every other seed: 0&ndash;3 of 4.</li>
+      </ul>
     </div>
   </div>
 
@@ -432,16 +392,11 @@ dS/dt  =  &minus;(1/Y) &middot; dX/dt          &larr; mass balance, never learne
   </div>
 
   <div class="col">
-    <p>
-      The unstructured control wins the majority of cells, and it wins <em>more</em> the further
-      outside the envelope you go &mdash; the opposite of the usual argument for hybrid models.
-    </p>
-    <p>
-      <strong>Conclusion: at this sample size, on this problem, the mechanistic backbone does not
-      demonstrably improve accuracy over a matched unstructured network.</strong> The seed-to-seed
-      spread dwarfs the model-to-model gap. Establishing otherwise would need many more seeds, or
-      a problem where the mechanism carries more information than it does here.
-    </p>
+    <ul>
+      <li>Control wins the majority of cells &mdash; and wins <em>more</em> further outside the envelope.</li>
+      <li><strong>No demonstrable accuracy edge over unstructured ML</strong>, at this sample size.</li>
+      <li>Seed-to-seed spread &gt; model-to-model gap.</li>
+    </ul>
   </div>
 </section>
 
@@ -450,17 +405,11 @@ dS/dt  =  &minus;(1/Y) &middot; dX/dt          &larr; mass balance, never learne
   <p class="snum">05 &mdash; THE INTERESTING PART</p>
   <div class="col">
     <h2>The residual formulation introduces a failure mode plain ML doesn't have</h2>
-    <p>
-      Because the learned correction is mostly negative &mdash; Monod over-predicts growth &mdash;
-      late in a batch it can cancel the mechanistic term <em>exactly</em>. Net growth reaches zero
-      and the integrator settles into a false steady state, predicting a culture that stops with
-      feed still in the vessel. The trust floor exists to prevent that.
-    </p>
-    <p>
-      I measured how much work that guardrail is doing, across 9 seeds &times; 4 conditions, and
-      gave the pure-ML control an analogous floor (rate&nbsp;&ge;&nbsp;&mu;<sub>min</sub>&middot;X)
-      so the comparison is symmetric:
-    </p>
+    <ul>
+      <li>Correction is mostly negative &mdash; can cancel the mechanistic term exactly.</li>
+      <li>Result: a false steady state &mdash; growth predicted to stop with feed still in the tank.</li>
+      <li>Trust floor blocks that. Tested symmetrically: same floor, both models.</li>
+    </ul>
   </div>
 
   <div class="tw">
@@ -473,27 +422,14 @@ dS/dt  =  &minus;(1/Y) &middot; dX/dt          &larr; mass balance, never learne
   </div>
 
   <div class="col">
-    <p>Two things follow, and neither is what I expected going in:</p>
     <ul>
-      <li>The <strong>unguarded hybrid stalls more than the unguarded control</strong>. Adding a
-          mechanistic term did not make rollouts more physically sensible &mdash; it created a new
-          way to fail.</li>
-      <li><strong>The guardrail, not the mechanism, is what buys physical validity &mdash; and it is
-          architecture-agnostic.</strong> Given a comparable floor the black-box control stops
-          stalling completely, at essentially zero accuracy cost
-          (<span id="floor-cost"></span> median MSE at S&#8320;&nbsp;=&nbsp;23).</li>
+      <li><strong>Unguarded hybrid stalls more than the unguarded control.</strong> Physics didn't help &mdash; it added a new failure mode.</li>
+      <li><strong>The guardrail buys validity, not the mechanism &mdash; and it's architecture-agnostic.</strong> Same floor on the black box: stalling gone, near-zero accuracy cost (<span id="floor-cost"></span> median MSE).</li>
     </ul>
-    <p>
-      So the defensible version of "physics keeps it honest" is narrower than the usual pitch.
-      What keeps rollouts valid here is an explicit, cheap constraint on the rate &mdash; and that
-      can be bolted onto a black-box model just as easily.
-    </p>
     <div class="note plain">
       <span class="lbl">What changed</span>
-      An earlier version of this page claimed the physical-validity win was attributable to the
-      mechanistic backbone. That was wrong: the floor had been given to the hybrid and withheld
-      from the control, and the two sections contradicted each other. Corrected after an
-      adversarial review of my own results.
+      Earlier version credited the mechanistic backbone for this. Wrong &mdash; the floor was given
+      to the hybrid and withheld from the control. Fixed after auditing my own results.
     </div>
   </div>
 </section>
@@ -505,42 +441,19 @@ dS/dt  =  &minus;(1/Y) &middot; dX/dt          &larr; mass balance, never learne
     <h2>Two ways this breaks, found by building it</h2>
 
     <h3>A residual correction can manufacture a false steady state</h3>
-    <p>
-      The learned correction is mostly negative, since Monod over-predicts growth. Late in a
-      batch, as substrate approaches zero, that correction can cancel the mechanistic term
-      <em>exactly</em>. Net growth reaches zero, and the integrator settles into a fixed point
-      that predicts the culture stopping with substrate still in the vessel. It is not biology;
-      it is an artefact of adding an unbounded correction to a rate law.
-    </p>
-    <p>
-      Bounding the correction at 80&percnt; of the mechanistic rate removes that fixed point by
-      construction. Note precisely what it buys: MSE moves 2.9&percnt;, while the predicted
-      finish time goes from undefined to 22.5&nbsp;h. The guardrail buys a
-      <strong>well-defined finish time, not accuracy</strong>. It is active at 32&percnt; of
-      integration steps here &mdash; and 100&percnt; at S&#8320;&nbsp;=&nbsp;2&nbsp;g/L, where it
-      clamps the network out entirely.
-    </p>
-    <p class="panel-n">
-      Because the floor is multiplicative on a rate that itself vanishes as S&nbsp;&rarr;&nbsp;0,
-      it prevents the fixed point but does not guarantee completion in finite time. Single seed,
-      single condition &mdash; this ablation is not replicated across seeds.
-    </p>
+    <ul>
+      <li>Correction cancels the mechanistic term exactly &mdash; predicts growth stopping with feed still in the tank.</li>
+      <li>Fix: cap correction at 80&percnt; of mechanistic rate. MSE barely moves (2.9&percnt;); finish time goes from undefined to 22.5 h.</li>
+      <li>Guardrail buys a <strong>defined finish time, not accuracy</strong>. Active 32&percnt; of steps here, 100&percnt; at S&#8320;=2 g/L.</li>
+      <li>Doesn't guarantee finishing in finite time &mdash; just removes the fixed point. Single seed, not replicated.</li>
+    </ul>
 
     <h3>Differentiating noisy measurements destroys the training signal</h3>
-    <p>
-      The residual target requires an observed growth rate, which means differentiating a noisy
-      biomass trace. A plain finite difference carries noise of &sigma;&nbsp;&asymp;&nbsp;0.15 g/L/h
-      against a residual signal of &sigma;&nbsp;&asymp;&nbsp;0.16 g/L/h &mdash; an SNR near 1, so the
-      network learns mostly static. A Savitzky&ndash;Golay filter (local polynomial, analytic
-      slope) cuts derivative error to &asymp;0.03 g/L/h.
-    </p>
-    <p>
-      Downstream, held-out biomass MSE rises <strong>5.2&times;</strong> without it. Training
-      R&sup2; also falls 0.92&nbsp;&rarr;&nbsp;0.58, but those two R&sup2; are measured against
-      different targets &mdash; the raw-derivative target has 2.3&times; the variance &mdash; so the
-      MSE is the meaningful comparison. This ablation also removes smoothing from the input
-      features, so it bounds the combined effect rather than isolating the derivative estimator.
-    </p>
+    <ul>
+      <li>Plain finite difference: noise &sigma;&asymp;0.15 g/L/h vs. residual signal &sigma;&asymp;0.16 g/L/h &mdash; SNR &asymp; 1. Network learns static.</li>
+      <li>Savitzky&ndash;Golay filter cuts derivative error to &asymp;0.03 g/L/h.</li>
+      <li>Without it: held-out MSE rises <strong>5.2&times;</strong>. Training R&sup2; falls 0.92 &rarr; 0.58 (different targets &mdash; MSE is the real comparison).</li>
+    </ul>
   </div>
 
   <div class="tw">
@@ -564,37 +477,19 @@ dS/dt  =  &minus;(1/Y) &middot; dX/dt          &larr; mass balance, never learne
 
     <h3>It does show</h3>
     <ul>
-      <li>That a residual formulation recovers structural error a fitted mechanistic model
-          cannot represent, and that the recovery survives reseeding.</li>
-      <li>That an explicit rate bound eliminates a class of physically invalid rollouts &mdash;
-          for either architecture, since the black-box control gains the same benefit once given
-          a comparable floor.</li>
-      <li>That the residual formulation carries a cost the usual pitch omits: it manufactures a
-          false steady state that the unstructured model does not have.</li>
+      <li>A residual formulation recovers structural error Monod can't represent &mdash; survives reseeding.</li>
+      <li>An explicit rate bound fixes physically invalid rollouts &mdash; for either architecture.</li>
+      <li>A cost the usual pitch skips: the residual formulation can manufacture a false steady state.</li>
     </ul>
 
     <h3>It does not show</h3>
     <ul>
-      <li><strong>Anything about real scale-up.</strong> Varying initial substrate is a change of
-          operating point, not of scale. Genuine scale-up shifts mixing time, oxygen transfer,
-          shear and CO&#8322; stripping &mdash; none of which exist in a two-state batch model. The
-          held-out batch is a test of generalisation, and that is all it is.</li>
-      <li><strong>Anything validated against a real organism.</strong> Ground truth here is a
-          Haldane simulation I wrote, so the residual is guaranteed learnable. Real data brings
-          model-form error, drift, unmeasured states and far sparser sampling.</li>
-      <li><strong>Any accuracy advantage over an unstructured network.</strong> Across 9 seeds
-          the hybrid wins 12 of 36 conditions &mdash; the control wins the majority, and wins by more
-          the further outside the envelope you go. Seed variance dwarfs the model gap.</li>
-      <li><strong>That extrapolation is solved.</strong> Every model degrades sharply outside the
-          envelope. Below it, at S&#8320; = 2 g/L, the trust floor binds at 100&percnt; of steps and
-          the hybrid degenerates to 0.2 &times; Monod &mdash; the worst of the three there.</li>
+      <li><strong>Real scale-up.</strong> Substrate change = operating point, not scale. Real scale-up shifts mixing, oxygen transfer, shear, CO&#8322; &mdash; none modeled here.</li>
+      <li><strong>Validation on a real organism.</strong> Ground truth is a Haldane simulation I wrote &mdash; the residual is guaranteed learnable by construction.</li>
+      <li><strong>Accuracy advantage over unstructured ML.</strong> Hybrid wins 12/36 cells across 9 seeds. Control wins the majority.</li>
+      <li><strong>Solved extrapolation.</strong> Every model degrades outside the envelope. Below it (S&#8320;=2 g/L) hybrid is the <em>worst</em> of the three.</li>
+      <li><strong>Idealizations skipped:</strong> constant yield, no lag/death phase, no maintenance, no product formation, no O&#8322;/pH/temperature, clean 15-min sampling.</li>
     </ul>
-
-    <p style="margin-top:24px;">
-      The idealisations are deliberate and load-bearing: constant yield, no lag or death phase,
-      no maintenance term, no product formation, no oxygen or pH or temperature, and clean
-      15-minute sampling. Each is a place a real deployment would get harder.
-    </p>
   </div>
 </section>
 
@@ -603,7 +498,9 @@ dS/dt  =  &minus;(1/Y) &middot; dX/dt          &larr; mass balance, never learne
   <p class="snum">08 &mdash; REPRODUCE</p>
   <div class="col">
     <h2>Every figure regenerates from source</h2>
-    <p>Two scripts, four dependencies, no data downloads, no API keys.</p>
+    <ul>
+      <li>Two scripts, four dependencies, no downloads, no API keys.</li>
+    </ul>
   </div>
   <div class="runbox">
 <span class="p">$</span> pip install -r requirements.txt
